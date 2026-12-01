@@ -1,12 +1,7 @@
 from abc import ABC, abstractmethod
 from datetime import date
 from validasi import wajib_isi
-
-BULAN = ["Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli",
-         "Agustus", "September", "Oktober", "November", "Desember"]
-
-def format_tanggal(tgl: date) -> str:
-    return f"{tgl.day} {BULAN[tgl.month - 1]} {tgl.year}"
+from kontrak import DapatDipinjam, DapatDiakses
 
 
 class Buku(ABC):
@@ -48,7 +43,7 @@ class Buku(ABC):
         return f"[{self.__isbn}] {self.__judul} oleh {self.__penulis}"
 
 
-class BukuFisik(Buku):
+class BukuFisik(Buku, DapatDipinjam):
     def __init__(self, judul: str, penulis: str, isbn: str, status: str = "Tersedia"):
         super().__init__(judul, penulis, isbn)
         if status not in ["Tersedia", "Dipinjam"]:
@@ -57,7 +52,7 @@ class BukuFisik(Buku):
 
     @property
     def jenis(self) -> str:
-        return "Fisik"
+        return "Buku Fisik"
 
     @property
     def status(self) -> str:
@@ -80,7 +75,7 @@ class BukuFisik(Buku):
         return f"{super().__str__()} - Status: {self.__status}"
 
 
-class EBook(Buku):
+class EBook(Buku, DapatDiakses):
     def __init__(self, judul: str, penulis: str, isbn: str, file_pdf: str):
         super().__init__(judul, penulis, isbn)
         self.__file_pdf = wajib_isi(file_pdf, "Nama file PDF")

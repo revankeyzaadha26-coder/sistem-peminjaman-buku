@@ -2,7 +2,9 @@ from buku import BukuFisik, EBook
 from anggota import Anggota
 from daftar_anggota import DaftarAnggota
 from petugas import Petugas
-from peminjaman import Peminjaman
+from repositori import RepositoriPeminjamanMemori
+from layanan_peminjaman import LayananPeminjaman
+from kontrak import DapatDiakses
 from katalog import Katalog
 
 
@@ -21,7 +23,7 @@ def data_awal(katalog, daftar_anggota):
     daftar_anggota.tambah(Anggota("Lintang Retno Putri", "F1E125010"))
 
 
-def menu_petugas(petugas, katalog, daftar_anggota, peminjaman):
+def menu_petugas(petugas, katalog, daftar_anggota, layanan):
     while True:
         print("\n=== MENU PETUGAS ===")
         print("1. Lihat daftar buku")
@@ -34,6 +36,7 @@ def menu_petugas(petugas, katalog, daftar_anggota, peminjaman):
         print("8. Ubah data anggota")
         print("9. Hapus anggota")
         print("10. Lihat riwayat akses e-book")
+        print("11. Lihat riwayat peminjaman")
         print("0. Kembali")
         pilihan = input("Pilih menu: ").strip()
 
@@ -58,7 +61,7 @@ def menu_petugas(petugas, katalog, daftar_anggota, peminjaman):
                 petugas.ubah_buku(katalog, isbn, judul, penulis)
             elif pilihan == "5":
                 isbn = baca_teks("ISBN buku yang dihapus: ")
-                petugas.hapus_buku(katalog, peminjaman, isbn)
+                petugas.hapus_buku(katalog, layanan, isbn)
             elif pilihan == "6":
                 daftar_anggota.tampilkan()
             elif pilihan == "7":
@@ -71,14 +74,21 @@ def menu_petugas(petugas, katalog, daftar_anggota, peminjaman):
                 petugas.ubah_anggota(daftar_anggota, id_anggota, nama)
             elif pilihan == "9":
                 id_anggota = baca_teks("ID anggota yang dihapus: ")
-                petugas.hapus_anggota(daftar_anggota, peminjaman, id_anggota)
+                petugas.hapus_anggota(daftar_anggota, layanan, id_anggota)
             elif pilihan == "10":
                 isbn = baca_teks("ISBN e-book: ")
                 buku = katalog.cari(isbn)
-                if isinstance(buku, EBook):
+                if isinstance(buku, DapatDiakses):
                     katalog.tampilkan_log_akses(buku)
                 else:
                     print("E-book dengan ISBN tersebut tidak ditemukan.")
+            elif pilihan == "11":
+                print("\n========== RIWAYAT PEMINJAMAN ==========")
+                riwayat = layanan.riwayat()
+                if not riwayat:
+                    print("(belum ada transaksi)")
+                for i, p in enumerate(riwayat, 1):
+                    print(f"{i}. {p}")
             elif pilihan == "0":
                 return
             else:
@@ -87,7 +97,7 @@ def menu_petugas(petugas, katalog, daftar_anggota, peminjaman):
             print(f"Gagal: {e}")
 
 
-def menu_anggota(anggota, katalog, peminjaman):
+def menu_anggota(anggota, katalog, layanan):
     while True:
         print(f"\n=== MENU ANGGOTA ({anggota.nama}) ===")
         print("1. Lihat daftar buku")
@@ -106,14 +116,11 @@ def menu_anggota(anggota, katalog, peminjaman):
                 if buku is None:
                     print("Buku tidak ditemukan.")
                 elif pilihan == "2":
-                    anggota.pinjam_buku(buku, peminjaman)
+                    anggota.pinjam_buku(buku, layanan)
                 elif pilihan == "3":
-                    anggota.kembalikan_buku(buku, peminjaman)
+                    anggota.kembalikan_buku(buku, layanan)
                 else:
-                    if isinstance(buku, EBook):
-                        anggota.akses_ebook(buku)
-                    else:
-                        print("Buku fisik tidak diakses, silakan dipinjam.")
+                    anggota.akses_ebook(buku)
             elif pilihan == "0":
                 return
             else:
@@ -125,7 +132,7 @@ def menu_anggota(anggota, katalog, peminjaman):
 def main():
     katalog = Katalog()
     daftar_anggota = DaftarAnggota()
-    peminjaman = Peminjaman()
+    layanan = LayananPeminjaman(RepositoriPeminjamanMemori())
     petugas = Petugas("Budi", "P001")
     data_awal(katalog, daftar_anggota)
 
@@ -137,14 +144,14 @@ def main():
         pilihan = input("Pilih menu: ").strip()
 
         if pilihan == "1":
-            menu_petugas(petugas, katalog, daftar_anggota, peminjaman)
+            menu_petugas(petugas, katalog, daftar_anggota, layanan)
         elif pilihan == "2":
             id_anggota = baca_teks("Masukkan ID anggota: ")
             anggota = daftar_anggota.cari(id_anggota)
             if anggota is None:
                 print("ID anggota tidak terdaftar.")
             else:
-                menu_anggota(anggota, katalog, peminjaman)
+                menu_anggota(anggota, katalog, layanan)
         elif pilihan == "0":
             print("Terima kasih.")
             break

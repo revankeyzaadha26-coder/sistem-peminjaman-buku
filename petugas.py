@@ -1,7 +1,10 @@
+from validasi import wajib_isi
+
+
 class Petugas:
     def __init__(self, nama: str, id_petugas: str):
-        self.__nama = nama
-        self.__id_petugas = id_petugas
+        self.__nama = wajib_isi(nama, "Nama petugas")
+        self.__id_petugas = wajib_isi(id_petugas, "ID petugas")
 
     @property
     def nama(self) -> str:
@@ -26,8 +29,8 @@ class Petugas:
             buku.penulis = penulis
         print(f"Petugas {self.__nama} mengubah data buku: {buku}")
 
-    def hapus_buku(self, katalog, peminjaman, isbn: str):
-        if peminjaman.sedang_dipinjam(isbn):
+    def hapus_buku(self, katalog, layanan, isbn: str):
+        if layanan.sedang_dipinjam(isbn):
             raise ValueError("Buku sedang dipinjam, tidak bisa dihapus.")
         buku = katalog.hapus(isbn)
         print(f"Petugas {self.__nama} menghapus buku: {buku.judul}")
@@ -44,11 +47,11 @@ class Petugas:
         anggota.nama = nama_baru
         print(f"Petugas {self.__nama} mengubah data anggota: {anggota}")
 
-    def hapus_anggota(self, daftar_anggota, peminjaman, id_anggota: str):
+    def hapus_anggota(self, daftar_anggota, layanan, id_anggota: str):
         anggota = daftar_anggota.cari(id_anggota)
         if anggota is None:
             raise ValueError(f"Anggota dengan ID {id_anggota} tidak ditemukan.")
-        if peminjaman.jumlah_pinjaman(anggota) > 0:
+        if layanan.jumlah_pinjaman(anggota) > 0:
             raise ValueError("Anggota masih memiliki pinjaman aktif, tidak bisa dihapus.")
         daftar_anggota.hapus(id_anggota)
         print(f"Petugas {self.__nama} menghapus anggota: {anggota.nama}")

@@ -1,4 +1,7 @@
 from validasi import wajib_isi
+from kontrak import DapatDiakses
+from utilitas import format_tanggal
+
 
 class Anggota:
     def __init__(self, nama: str, id_anggota: str):
@@ -17,15 +20,23 @@ class Anggota:
     def id_anggota(self) -> str:
         return self.__id_anggota
 
-    def pinjam_buku(self, buku, peminjaman):
-        peminjaman.proses_peminjaman(self, buku)
+    def pinjam_buku(self, buku, layanan):
+        transaksi = layanan.pinjam(self, buku)
+        print(f"Sukses: {self.__nama} meminjam '{buku.judul}' pada "
+              f"{format_tanggal(transaksi.tanggal_pinjam)}. Status buku: Dipinjam.")
+        return transaksi
 
-    def kembalikan_buku(self, buku, peminjaman):
-        peminjaman.proses_pengembalian(self, buku)
+    def kembalikan_buku(self, buku, layanan):
+        transaksi = layanan.kembalikan(self, buku)
+        print(f"Sukses: {self.__nama} mengembalikan '{buku.judul}' pada "
+              f"{format_tanggal(transaksi.tanggal_kembali)}. Status buku: Tersedia.")
+        return transaksi
 
-    def akses_ebook(self, ebook):
-        ebook.akses(self)
-        print(f"Anggota {self.__nama} membuka e-book: {ebook.judul} ({ebook.file_pdf})")
+    def akses_ebook(self, buku):
+        if not isinstance(buku, DapatDiakses):
+            raise ValueError(f"'{buku.judul}' adalah buku fisik dan tidak diakses, silakan dipinjam.")
+        file_pdf = buku.akses(self)
+        print(f"Sukses: {self.__nama} membuka e-book '{buku.judul}' ({file_pdf}).")
 
     def __str__(self) -> str:
         return f"ID: {self.__id_anggota} | Nama: {self.__nama}"
